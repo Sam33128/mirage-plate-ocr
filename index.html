@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mirage Local Number Plate OCR</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .box {
+      border: 2px dashed #ccc;
+      padding: 24px;
+      text-align: center;
+      border-radius: 8px;
+    }
+    img {
+      max-width: 100%;
+      max-height: 300px;
+      margin-top: 16px;
+      display: none;
+      border-radius: 6px;
+    }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Cactus Mirage — Local License Plate Detector</h2>
+  <div class="box">
+    <input type="file" id="fileInput" accept="image/*" />
+    <br />
+    <img id="preview" alt="Uploaded vehicle preview" />
+    <br />
+    <button onclick="uploadImage()">Analyze Plate Locally</button>
+  </div>
+
+  <h3>Mirage OCR Output:</h3>
+  <pre id="output">Waiting for upload...</pre>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const output = document.getElementById("output");
+
+    fileInput.onchange = () => {
+      const [file] = fileInput.files;
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "inline-block";
+      }
+    };
+
+    async function uploadImage() {
+      const file = fileInput.files[0];
+      if (!file) return alert("Please select an image first.");
+
+      output.textContent = "Running local Mirage inference...";
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: formData });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html> 
